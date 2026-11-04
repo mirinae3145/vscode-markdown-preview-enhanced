@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the user-only `markdown-preview-enhanced.additionalLinkSchemes` setting for custom application links such as `zotero` and `obsidian`. Reload the window after changing it. Link opening rechecks the current user permissions; workspace and document settings cannot grant them.
 - Added the `markdown-preview-enhanced.keepPreviewInFront` setting (off by default). When a Markdown file opens, or its tab is selected, in the editor group that shows the preview, the preview stays in front and shows that file instead. A locked single preview and files excluded by `disableAutoPreviewForFilePatterns` are not affected, and **Open Current Source in Editor** still brings the source to the front.
 
+### Fixed
+
+- Opening the source from a preview (**Open VS Code Editor** in the preview context menu or **Open Current Source in Editor**) now opens it in the preview's editor group even when that group is locked. Previously VS Code applied group locking and opened the source in another group, sometimes creating a new or an extra empty group.
+
 ### Picked up from crossnote 0.9.42-mirinae3145
 
 The following entry is taken verbatim from crossnote commit `a7919b9`, distributed as the `0.9.42-mirinae3145` release package.

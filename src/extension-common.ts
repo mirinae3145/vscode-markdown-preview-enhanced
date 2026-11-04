@@ -1113,7 +1113,13 @@ export async function initExtensionCommon(context: vscode.ExtensionContext) {
 
   async function openSourceInEditor(
     sourceUri: vscode.Uri,
-    viewColumn: vscode.ViewColumn = vscode.ViewColumn.Active,
+    // Name the active group by its number rather than `ViewColumn.Active`:
+    // VS Code treats `Active` as an unspecified target and applies editor
+    // group locking to it, so a source requested from a preview in a locked
+    // group would open in another (possibly new) group. A numbered group is
+    // honored even when locked.
+    viewColumn: vscode.ViewColumn = vscode.window.tabGroups.activeTabGroup
+      ?.viewColumn ?? vscode.ViewColumn.Active,
   ) {
     const document = await vscode.workspace.openTextDocument(sourceUri);
     // An explicit request to see the source: exempt it from

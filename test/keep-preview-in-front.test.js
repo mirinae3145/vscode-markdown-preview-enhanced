@@ -10,6 +10,7 @@ const {
   setWorkspaceFolderResolver,
   setMarkdownEngine,
   setConfiguration,
+  setActiveTabGroup,
 } = require('./vscode-stub');
 
 /**
@@ -88,6 +89,7 @@ suite('keepPreviewInFront', function () {
     // Disposing the shared panel also clears the single-preview lock.
     openPanels.forEach((panel) => panel.dispose());
     setConfiguration({});
+    setActiveTabGroup(undefined);
   });
 
   test('a file opened in the preview group switches the preview and keeps it in front', async function () {
@@ -162,6 +164,17 @@ suite('keepPreviewInFront', function () {
     await fireActiveEditor(undefined);
     await activateEditor('/ws/a.md', 'a', PREVIEW_COLUMN);
     assert.deepStrictEqual(panel.reveals, [[PREVIEW_COLUMN, false]]);
+  });
+
+  test('a source opened from the preview targets the preview group by number', async function () {
+    // `ViewColumn.Active` would be subject to editor group locking and could
+    // open the source in another, possibly new, group.
+    setActiveTabGroup({ viewColumn: PREVIEW_COLUMN });
+
+    await openExternalEditor('file:///ws/a.md');
+
+    const shown = recorder.shownDocuments[recorder.shownDocuments.length - 1];
+    assert.strictEqual(shown.options.viewColumn, PREVIEW_COLUMN);
   });
 });
 

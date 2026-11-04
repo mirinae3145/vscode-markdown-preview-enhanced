@@ -13,12 +13,14 @@ const recorder = {
   warnings: [],
   openedExternal: [],
   activeEditorHandlers: [],
+  shownDocuments: [],
   reset() {
     this.commands = new Map();
     this.clipboard = { text: null };
     this.warnings = [];
     this.openedExternal = [];
     this.activeEditorHandlers = [];
+    this.shownDocuments = [];
   },
 };
 
@@ -93,7 +95,10 @@ const VSCODE_STUB_SOURCE = `
       showInformationMessage: noop,
       showQuickPick: async () => undefined,
       showInputBox: async () => undefined,
-      showTextDocument: async (document) => ({ document }),
+      showTextDocument: async (document, options) => {
+        recorder.shownDocuments.push({ document, options });
+        return { document };
+      },
       createOutputChannel: () => ({ appendLine: noop, show: noop, dispose: noop }),
       createStatusBarItem: () => ({ show: noop, hide: noop, dispose: noop, text: '' }),
       registerWebviewPanelSerializer: () => disposable,
@@ -112,7 +117,14 @@ const VSCODE_STUB_SOURCE = `
       visibleTextEditors: [],
       activeTextEditor: undefined,
       activeColorTheme: { kind: 1 },
-      tabGroups: { all: [], onDidChangeTabs: event, close: async () => true },
+      tabGroups: {
+        all: [],
+        get activeTabGroup() {
+          return globalThis.__vscodeStubActiveTabGroup;
+        },
+        onDidChangeTabs: event,
+        close: async () => true,
+      },
     },
     workspace: {
       get workspaceFolders() {
@@ -256,6 +268,7 @@ globalThis.__vscodeStubNotebookRefreshes = [];
 globalThis.__vscodeStubConfiguration = {};
 globalThis.__vscodeStubConfigurationScopes = { global: {}, workspace: {} };
 globalThis.__vscodeStubIsTrusted = true;
+globalThis.__vscodeStubActiveTabGroup = undefined;
 globalThis.__crossnoteStubEngine = () => ({
   generateHTMLTemplateForPreview: async () => '<html></html>',
 });
@@ -286,6 +299,9 @@ module.exports = {
   setConfigurationScopes({ global = {}, workspace = {} } = {}) {
     globalThis.__vscodeStubConfigurationScopes = { global, workspace };
     globalThis.__vscodeStubConfiguration = { ...global, ...workspace };
+  },
+  setActiveTabGroup(group) {
+    globalThis.__vscodeStubActiveTabGroup = group;
   },
   setWorkspaceTrusted(trusted) {
     globalThis.__vscodeStubIsTrusted = trusted;
