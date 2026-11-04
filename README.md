@@ -54,6 +54,13 @@ Workspace settings and `.crossnote` configuration cannot grant this permission.
 Only add applications you trust; the receiving application must be installed and registered to handle its scheme.
 The setting applies to links in the preview body, outline, and backlinks, not images or iframes.
 
+## Keep the preview in front
+
+With `"markdown-preview-enhanced.keepPreviewInFront": true`, Markdown files opened in the editor group that shows the preview stay behind it, and the preview shows them instead.
+Selecting such a file's tab also switches the preview rather than the editor.
+To see the source, open it in another group (for example with `Ctrl+Enter` in Quick Open or the Explorer), or run **Open Current Source in Editor**, which brings it to the front.
+A locked single preview and files matched by `disableAutoPreviewForFilePatterns` keep the default behavior.
+
 ## Privacy
 
 **This extension does not collect, transmit, or share your data with any external service.** The core preview, scroll sync, math typesetting, diagram rendering, and all editor features run entirely on your local machine. No telemetry, no tracking, no phone-home.

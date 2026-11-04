@@ -93,6 +93,7 @@ const VSCODE_STUB_SOURCE = `
       showInformationMessage: noop,
       showQuickPick: async () => undefined,
       showInputBox: async () => undefined,
+      showTextDocument: async (document) => ({ document }),
       createOutputChannel: () => ({ appendLine: noop, show: noop, dispose: noop }),
       createStatusBarItem: () => ({ show: noop, hide: noop, dispose: noop, text: '' }),
       registerWebviewPanelSerializer: () => disposable,

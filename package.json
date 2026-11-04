@@ -38,7 +38,7 @@
     "run-in-browser:watch": "node build.js --web-dev && concurrently \"vscode-test-web --browser none --extensionDevelopmentPath=. ${SERVE_DIR:-.}\" \"npx http-server ./crossnote -p 6789 --cors\" \"node build.js --watch\"",
     "run-in-vscode-dev": "npx serve --cors -l 5000 --ssl-cert $HOME/certs/localhost.pem --ssl-key $HOME/certs/localhost-key.pem",
     "test": "pnpm test:unit",
-    "test:unit": "mocha --ui tdd --reporter spec test/find-fragment-target-line.test.js test/block-id-helpers.test.js test/rank-by-closeness.test.js test/current-preview-source.test.js test/preview-source-integration.test.js test/l10n-bundles.test.js test/native-runtime-compat.test.js test/crossnote-serve-output.test.js test/filesystem-root-warning.test.js test/custom-editor-options.test.js test/editor-associations.test.js test/custom-editor-single-preview.test.js test/trusted-script-roots.test.js test/link-security-policy.test.js",
+    "test:unit": "mocha --ui tdd --reporter spec test/find-fragment-target-line.test.js test/block-id-helpers.test.js test/rank-by-closeness.test.js test/current-preview-source.test.js test/preview-source-integration.test.js test/l10n-bundles.test.js test/native-runtime-compat.test.js test/crossnote-serve-output.test.js test/filesystem-root-warning.test.js test/custom-editor-options.test.js test/editor-associations.test.js test/custom-editor-single-preview.test.js test/trusted-script-roots.test.js test/link-security-policy.test.js test/keep-preview-in-front.test.js",
     "vscode:prepublish": "pnpm install --frozen-lockfile && pnpm build",
     "watch": "gulp copy-files && gulp clean-out && node build.js --watch"
   },
@@ -272,6 +272,11 @@
         },
         "markdown-preview-enhanced.automaticallyShowPreviewOfMarkdownBeingEdited": {
           "description": "%markdown-preview-enhanced.automaticallyShowPreviewOfMarkdownBeingEdited.description%",
+          "default": false,
+          "type": "boolean"
+        },
+        "markdown-preview-enhanced.keepPreviewInFront": {
+          "markdownDescription": "%markdown-preview-enhanced.keepPreviewInFront.markdownDescription%",
           "default": false,
           "type": "boolean"
         },

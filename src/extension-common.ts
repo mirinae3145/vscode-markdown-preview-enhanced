@@ -40,6 +40,13 @@ import * as path from 'path';
 
 let editorScrollDelay = Date.now();
 
+/**
+ * Source URI (as a string) that `openSourceInEditor` brought to the front on
+ * purpose. With `keepPreviewInFront` on, this editor may stay in front of the
+ * preview in its group until another editor (or the preview) becomes active.
+ */
+let sourceAllowedInFrontOfPreview: string | undefined;
+
 // hide default vscode markdown preview buttons if necessary
 const hideDefaultVSCodeMarkdownPreviewButtons = vscode.workspace
   .getConfiguration('markdown-preview-enhanced')
@@ -1109,6 +1116,9 @@ export async function initExtensionCommon(context: vscode.ExtensionContext) {
     viewColumn: vscode.ViewColumn = vscode.ViewColumn.Active,
   ) {
     const document = await vscode.workspace.openTextDocument(sourceUri);
+    // An explicit request to see the source: exempt it from
+    // `keepPreviewInFront` so it is not hidden behind the preview again.
+    sourceAllowedInFrontOfPreview = document.uri.toString();
     await vscode.window.showTextDocument(document, {
       preview: false,
       viewColumn,
@@ -1333,6 +1343,16 @@ export async function initExtensionCommon(context: vscode.ExtensionContext) {
    */
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(async (editor) => {
+      // The exemption granted by `openSourceInEditor` lasts only while that
+      // source stays the active editor.
+      const sourceExemptFromKeepingPreviewInFront =
+        !!editor &&
+        !!editor.document &&
+        editor.document.uri.toString() === sourceAllowedInFrontOfPreview;
+      if (!sourceExemptFromKeepingPreviewInFront) {
+        sourceAllowedInFrontOfPreview = undefined;
+      }
+
       // Check if editor and document exist
       if (editor && editor.document && editor.document.uri) {
         // Get the list of schemes to exclude from the configuration
@@ -1367,12 +1387,63 @@ export async function initExtensionCommon(context: vscode.ExtensionContext) {
               'automaticallyShowPreviewOfMarkdownBeingEdited',
             );
           const previewMode = getPreviewMode();
+          // `keepPreviewInFront`: a markdown editor that becomes active in the
+          // group showing an MPE preview (opened there, or its tab clicked)
+          // stays behind the preview, which follows it instead. Locked single
+          // previews, excluded files and sources opened on purpose through
+          // `openSourceInEditor` keep the default behavior.
+          const keepPreviewInFront =
+            !!getMPEConfig<boolean>('keepPreviewInFront') &&
+            !sourceExemptFromKeepingPreviewInFront &&
+            !excluded &&
+            editor.viewColumn !== undefined;
           /**
            * Is using single preview and the preview is on.
            * When we switched text ed()tor, update preview to that text editor.
            */
           const previewProvider = await getPreviewContentProvider(sourceUri);
           if (previewProvider.isPreviewOn(sourceUri)) {
+            const singlePreviewPanel = previewProvider.getSinglePreviewPanel();
+            if (
+              keepPreviewInFront &&
+              previewMode === PreviewMode.SinglePreview &&
+              singlePreviewPanel &&
+              singlePreviewPanel.viewColumn === editor.viewColumn &&
+              !previewProvider.isSinglePreviewLocked()
+            ) {
+              if (
+                !previewProvider.previewHasTheSameSingleSourceUri(sourceUri)
+              ) {
+                await previewProvider.initPreview({
+                  sourceUri,
+                  document: editor.document,
+                  cursorLine: getEditorActiveCursorLine(editor),
+                  viewOptions: {
+                    viewColumn: editor.viewColumn ?? vscode.ViewColumn.One,
+                    preserveFocus: true,
+                  },
+                });
+              }
+              // Re-read the panel: initPreview recreates it when the new
+              // source belongs to another workspace folder. Take the focus
+              // too, so keystrokes do not go to the hidden editor.
+              previewProvider
+                .getSinglePreviewPanel()
+                ?.reveal(editor.viewColumn, false);
+              return;
+            }
+            if (
+              keepPreviewInFront &&
+              previewMode === PreviewMode.MultiplePreviews
+            ) {
+              const previewInSameGroup = previewProvider
+                .getPreviews(sourceUri)
+                ?.find((preview) => preview.viewColumn === editor.viewColumn);
+              if (previewInSameGroup) {
+                previewInSameGroup.reveal(editor.viewColumn, false);
+                return;
+              }
+            }
             if (
               previewMode === PreviewMode.SinglePreview &&
               // Only the shared single-preview panel follows the active

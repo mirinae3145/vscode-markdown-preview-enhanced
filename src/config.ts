@@ -35,6 +35,7 @@ type VSCodeMPEConfigKey =
   | 'enablePreviewScripts'
   | 'exportColorScheme'
   | 'imageUploader'
+  | 'keepPreviewInFront'
   | 'hideDefaultVSCodeMarkdownPreviewButtons'
   | 'liveUpdate'
   | 'liveUpdateDebounceMs'

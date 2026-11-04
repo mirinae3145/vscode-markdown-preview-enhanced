@@ -944,6 +944,14 @@ export class PreviewProvider {
   }
 
   /**
+   * The shared single-preview panel, or null when none is open. Custom editor
+   * panels are never returned.
+   */
+  public getSinglePreviewPanel(): vscode.WebviewPanel | null {
+    return PreviewProvider.singlePreviewPanel;
+  }
+
+  /**
    * Lock the single preview to its current file and update its title.
    */
   public lockSinglePreview() {
